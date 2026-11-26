@@ -1,3 +1,23 @@
+%{ if false ~}
+Este arquivo é um MODELO (template), não o inventário final.
+O Terraform lê este modelo, preenche as partes variáveis com os dados de
+var.hosts e grava o resultado em ../ansible/inventory.ini.
+
+Sintaxe usada (o que fica entre abre-chave-percentual e fecha-chave é uma
+DIRETIVA, não texto):
+  diretiva for      repete o bloco para cada item (como um laço)
+  diretiva if       inclui o bloco só se a condição for verdadeira
+  diretiva endif / endfor   fecham o if e o for
+  interpolação      cifrão seguido de chave insere um valor no texto
+  til (~)           remove o espaço/quebra de linha no lado em que aparece;
+                    sem ele sobrariam linhas em branco no inventário
+
+Este bloco "if false" serve só como comentário: o texto dele é lido, mas
+nunca é escrito no inventário gerado.
+
+Grupos do Ansible: [web] e [db] são cabeçalhos de grupo no formato INI. Um
+host pode aparecer em um grupo e o Ansible usa isso nos playbooks.
+%{ endif ~}
 [web]
 %{ for nome, h in hosts ~}
 %{ if h.grupo == "web" ~}
