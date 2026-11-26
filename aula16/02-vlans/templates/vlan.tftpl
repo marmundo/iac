@@ -1,0 +1,6 @@
+vlan ${id}
+ name ${nome}
+!
+interface vlan ${id}
+ description Rede ${nome}
+ ip address 192.168.${id}.1 255.255.255.0
