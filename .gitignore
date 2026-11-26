@@ -1,0 +1,75 @@
+# ===== Sistema operacional / editores =====
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.vscode/
+.idea/
+*.swp
+*~
+
+# ===== Terraform =====
+# Diretório de plugins/providers baixados pelo `terraform init`
+.terraform/
+# Estado local (pode conter dados sensíveis e IDs de recursos reais)
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+# Variáveis com valores reais (manter apenas os *.example, se houver)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+# Arquivos de override locais
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# NÃO ignorar .terraform.lock.hcl: ele deve ser versionado
+
+# ===== Arquivos gerados pelos laboratórios =====
+# Saídas produzidas por local_file (reproduzíveis rodando o Terraform)
+aula16/01-hello/ola.txt
+aula16/02-vlans/saida/
+lab/ansible/inventory.ini
+lab/terraform/image/authorized_keys
+
+# ===== Ansible =====
+*.retry
+.vault_pass
+.vault_password
+vault_pass*
+*.vault
+
+# ===== Chaves e segredos =====
+*.pem
+*.key
+*.ppk
+id_rsa
+id_rsa.pub
+id_dsa
+id_ecdsa
+id_ed25519
+id_ed25519.pub
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+secrets.yml
+secrets.yaml
+credentials.json
+
+# ===== Python (caso sejam usados scripts auxiliares) =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===== Logs =====
+*.log
