@@ -485,6 +485,110 @@ Saídas alimentam scripts, como os de backup e auditoria do **Módulo B**.
 
 ---
 
+# Os quatro arquivos do projeto
+
+| Arquivo | Pergunta que responde | Exemplo no lab |
+|---|---|---|
+| `versions.tf` | Com quais ferramentas? | Terraform >= 1.6, providers `local` e `docker` |
+| `variables.tf` | Quais são as entradas? | `chave_publica`, `sub_rede`, `hosts` |
+| `main.tf` | O que deve existir? | imagem, rede, containers, inventário |
+| `outputs.tf` | O que mostrar no final? | comandos SSH e caminho do inventário |
+
+O Terraform lê **todos os `.tf` da pasta juntos**: separar em arquivos é organização, não regra.
+
+---
+
+# `versions.tf`: ferramentas e versões
+
+```hcl
+terraform {
+  required_version = ">= 1.6"          # versão mínima do Terraform
+  required_providers {
+    local  = { source = "hashicorp/local",    version = "~> 2.5" }
+    docker = { source = "kreuzwerker/docker", version = "~> 3.0" }
+  }
+}
+
+provider "docker" {}                   # usa o Docker do WSL
+```
+
+- `~> 2.5` aceita 2.5, 2.9… mas bloqueia 3.0
+- A versão exata instalada fica em `.terraform.lock.hcl`
+- Provider `docker` vazio: usa o socket local, por isso o Docker precisa estar rodando
+
+---
+
+# `variables.tf`: as entradas
+
+```hcl
+variable "sub_rede" {
+  description = "Sub-rede da rede Docker do laboratório"
+  type        = string
+  default     = "10.10.10.0/24"
+}
+```
+
+- `type` recusa valor de outro tipo; `default` vale se nada for informado
+- Uso no código: `var.sub_rede`
+- Trocar sem editar o arquivo: `terraform apply -var 'sub_rede=10.20.0.0/24'`
+- O mapa `hosts` segue o mesmo princípio: uma linha por host
+
+---
+
+# `main.tf`: os recursos
+
+É o único arquivo que descreve **o que deve existir**:
+
+```hcl
+resource "docker_network" "lab" {  # TIPO "NOME_LOCAL"
+  name = "rede_lab"
+}
+```
+
+```text
+authorized_keys -> imagem -> containers -> inventário
+rede ---------------------^
+```
+
+- Referência a outro recurso: `docker_network.lab.name`
+- Dependência **implícita**: o Terraform deduz pela referência
+- Dependência **explícita**: `depends_on`, quando não há referência
+
+---
+
+# `outputs.tf`: as saídas
+
+```hcl
+output "hosts" {
+  value = { for nome, h in var.hosts :
+    nome => "ssh -i ~/.ssh/iac_lab -p ${h.porta_ssh} aluno@127.0.0.1" }
+}
+```
+
+```text
+web1 = "ssh -i ~/.ssh/iac_lab -p 2201 aluno@127.0.0.1"
+```
+
+- `terraform output` mostra os valores depois do `apply`
+- Scripts (backup, auditoria) leem essas saídas sem abrir o código
+
+---
+
+# Verificação rápida · 5 min
+
+Em duplas, sem reabrir o código:
+
+1. Em qual arquivo fica a sub-rede?
+2. Onde a versão do provider `docker` é fixada?
+3. Qual arquivo cria os containers?
+4. Como ver os comandos SSH sem olhar o código?
+
+<!--
+Gabarito: 1 variables.tf; 2 versions.tf; 3 main.tf; 4 terraform output (outputs.tf).
+-->
+
+---
+
 <!-- _paginate: false -->
 
 ![bg fit](img/08-topologia-lab.png)
