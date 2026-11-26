@@ -1,0 +1,28 @@
+---
+# Primeiro playbook: ferramentas básicas de rede em todos os hosts
+- name: Preparar todos os hosts
+  hosts: all
+  become: true
+  tasks:
+    - name: Atualizar o cache do apt
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Instalar ferramentas de rede
+      ansible.builtin.apt:
+        name: [iproute2, iputils-ping, curl, net-tools]
+        state: present
+
+    - name: Criar diretório de relatórios
+      ansible.builtin.file:
+        path: /opt/relatorios
+        state: directory
+        mode: "0755"
+
+    - name: Publicar aviso de acesso (MOTD)
+      ansible.builtin.copy:
+        dest: /etc/motd
+        content: |
+          Host gerenciado pelo Ansible. Alterações manuais serão sobrescritas.
+        mode: "0644"

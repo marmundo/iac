@@ -1,0 +1,10 @@
+---
+# Usa facts coletados automaticamente (gather_facts) para montar um relatório
+- name: Relatório de fatos dos hosts
+  hosts: all
+  tasks:
+    - name: Mostrar identificação do host
+      ansible.builtin.debug:
+        msg: >-
+          {{ inventory_hostname }} tem o IP {{ ansible_facts.default_ipv4.address | default('indisponível') }}
+          e roda {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}

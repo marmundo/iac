@@ -1,0 +1,32 @@
+---
+# Servidores web: nginx + página gerada por template + handler
+- name: Configurar servidores web
+  hosts: web
+  become: true
+  vars:
+    pagina_titulo: "Laboratório de Redes - IFRN"
+  tasks:
+    - name: Instalar o nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Publicar a página do host
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: /var/www/html/index.html
+        mode: "0644"
+      notify: Recarregar o nginx
+
+    - name: Garantir que o nginx está em execução
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
+  handlers:
+    - name: Recarregar o nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

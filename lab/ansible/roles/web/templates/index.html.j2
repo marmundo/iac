@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>{{ pagina_titulo }}</title>
+</head>
+<body>
+  <!-- Gerenciado pelo Ansible: não edite manualmente -->
+  <h1>{{ pagina_titulo }}</h1>
+  <p>Host: <strong>{{ inventory_hostname }}</strong></p>
+  <p>IP na rede do laboratório: {{ ansible_facts.default_ipv4.address | default('indisponível') }}</p>
+  <p>Sistema: {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}</p>
+</body>
+</html>

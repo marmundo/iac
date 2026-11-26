@@ -1,0 +1,18 @@
+[web]
+%{ for nome, h in hosts ~}
+%{ if h.grupo == "web" ~}
+${nome} ansible_host=127.0.0.1 ansible_port=${h.porta_ssh}
+%{ endif ~}
+%{ endfor ~}
+
+[db]
+%{ for nome, h in hosts ~}
+%{ if h.grupo == "db" ~}
+${nome} ansible_host=127.0.0.1 ansible_port=${h.porta_ssh}
+%{ endif ~}
+%{ endfor ~}
+
+[all:vars]
+ansible_user=aluno
+ansible_ssh_private_key_file=~/.ssh/iac_lab
+ansible_python_interpreter=/usr/bin/python3

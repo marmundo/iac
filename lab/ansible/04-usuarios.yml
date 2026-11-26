@@ -1,0 +1,31 @@
+---
+# Loops e condicionais: cria usuários a partir de uma lista
+- name: Criar usuários de operação
+  hosts: all
+  become: true
+  vars:
+    usuarios:
+      - { nome: "ana", grupo: "operadores" }
+      - { nome: "bruno", grupo: "operadores" }
+      - { nome: "carla", grupo: "auditores" }
+  tasks:
+    - name: Criar os grupos
+      ansible.builtin.group:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ usuarios | map(attribute='grupo') | unique | list }}"
+
+    - name: Criar os usuários
+      ansible.builtin.user:
+        name: "{{ item.nome }}"
+        groups: "{{ item.grupo }}"
+        shell: /bin/bash
+        state: present
+      loop: "{{ usuarios }}"
+
+    - name: Criar pasta de backups somente nos servidores de banco
+      ansible.builtin.file:
+        path: /var/backups/rede
+        state: directory
+        mode: "0750"
+      when: "'db' in group_names"
